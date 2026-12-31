@@ -45,6 +45,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            ndk {
+                abiFilters "arm64-v8a"
+            }
+        }
         release {
             signingConfig = keystorePropertiesFile.exists()
                 ? signingConfigs.release
@@ -52,6 +57,15 @@ android {
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    if (gradle.startParameter.taskNames.any { it.toLowerCase().contains("debug") }) {
+        packaging {
+            jniLibs {
+                useLegacyPackaging = true
+                excludes += ["**/x86_64/**", "**/armeabi-v7a/**", "**/libVkLayer_khronos_validation.so"]
+            }
         }
     }
 }
