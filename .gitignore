@@ -1,0 +1,14 @@
+# Build output
+**/.dart_tool/
+**/build/
+**/.idea/
+**/*.iml
+**/android/.gradle/
+**/android/local.properties
+**/.flutter-plugins-dependencies
+*.cache.dill*
+
+# Generated keylogger binaries/build output (setup/ template and promoted keylogger/)
+**/keylogger/Windows/*.obj
+**/keylogger/Windows/*.pdb
+
