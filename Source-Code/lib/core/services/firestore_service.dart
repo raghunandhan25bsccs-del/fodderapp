@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../features/group_orders/domain/models/group_order.dart';
@@ -25,6 +26,7 @@ class FirestoreService {
 
   FirebaseFirestore? get _db {
     try {
+      if (Firebase.apps.isEmpty) return null;
       return _firestore ?? FirebaseFirestore.instance;
     } catch (_) {
       return null;
@@ -33,6 +35,7 @@ class FirestoreService {
 
   String get currentUserId {
     try {
+      if (Firebase.apps.isEmpty) return 'demo-user';
       return FirebaseAuth.instance.currentUser?.uid ?? 'demo-user';
     } catch (_) {
       return 'demo-user';

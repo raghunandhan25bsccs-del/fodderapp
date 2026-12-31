@@ -5,6 +5,16 @@ import 'package:flutter/foundation.dart'
 /// Placeholder Firebase options. Run `flutterfire configure` to populate
 /// project-specific keys for Android, iOS, and Web.
 class DefaultFirebaseOptions {
+  static bool get isConfigured {
+    try {
+      final options = currentPlatform;
+      return !options.apiKey.startsWith('YOUR_') &&
+          !options.appId.startsWith('YOUR_');
+    } catch (_) {
+      return false;
+    }
+  }
+
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 /// Exception thrown when a Firebase Authentication operation fails.
 class AuthFailure implements Exception {
@@ -42,6 +43,7 @@ class FirebaseAuthService implements AuthService {
   @override
   bool get isSignedIn {
     try {
+      if (Firebase.apps.isEmpty) return false;
       return _auth.currentUser != null;
     } catch (_) {
       return false;
@@ -105,5 +107,48 @@ class FirebaseAuthService implements AuthService {
       'network-request-failed' => 'Network error. Check your connection.',
       _ => e.message ?? 'Authentication failed.',
     };
+  }
+}
+
+/// Local fallback [AuthService] used when Firebase API keys are not yet
+/// configured, preventing `API key not valid` errors during offline/demo runs.
+class LocalAuthService implements AuthService {
+  final Map<String, String> _accounts = {};
+  bool _signedIn = false;
+
+  @override
+  bool get isSignedIn => _signedIn;
+
+  @override
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    final savedPassword = _accounts[normalized];
+    if (savedPassword != null && savedPassword != password) {
+      throw const AuthFailure('Invalid email or password.');
+    }
+    _accounts.putIfAbsent(normalized, () => password);
+    _signedIn = true;
+  }
+
+  @override
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    if (_accounts.containsKey(normalized)) {
+      throw const AuthFailure('An account already exists for that email.');
+    }
+    _accounts[normalized] = password;
+    _signedIn = true;
+  }
+
+  @override
+  Future<void> signOut() async {
+    _signedIn = false;
   }
 }
